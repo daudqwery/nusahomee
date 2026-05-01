@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NusaHome - Admin Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #1e293b;
+            --emerald: #059669;
+        }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .glass { background: rgba(255,255,255,0.95); backdrop-filter: blur(20px); }
+        .variant-thumb { width: 64px; height: 64px; object-fit: cover; border-radius: 0.75rem; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-50 to-emerald-50 min-h-screen">
+
+<!-- SIDEBAR -->
+<nav class="fixed left-0 top-0 h-screen w-64 bg-white shadow-2xl z-50 glass border-r border-gray-200">
+    <div class="p-8">
+        <h1 class="text-3xl font-black text-gray-800 mb-8">🛋️ NusaHome</h1>
+        <div class="space-y-4">
+            <a href="#dashboard" class="nav-link flex items-center space-x-3 p-4 rounded-2xl bg-emerald-500 text-white font-bold shadow-lg">
+                <i class="fas fa-tachometer-alt"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="#products" class="nav-link flex items-center space-x-3 p-4 rounded-2xl hover:bg-gray-100 transition-all">
+                <i class="fas fa-couch"></i>
+                <span id="navProductCount">Produk (3)</span>
+            </a>
+            <a href="#addProduct" class="nav-link flex items-center space-x-3 p-4 rounded-2xl hover:bg-gray-100 transition-all">
+                <i class="fas fa-plus-circle"></i>
+                <span>Tambah Produk</span>
+            </a>
+            <a href="#hero" class="nav-link flex items-center space-x-3 p-4 rounded-2xl hover:bg-gray-100 transition-all">
+                <i class="fas fa-rocket"></i>
+                <span>Hero Section</span>
+            </a>
+            <a href="#whatsapp" class="nav-link flex items-center space-x-3 p-4 rounded-2xl hover:bg-gray-100 transition-all">
+                <i class="fab fa-whatsapp"></i>
+                <span>WhatsApp</span>
+            </a>
+            <a href="#preview" class="nav-link flex items-center space-x-3 p-4 rounded-2xl hover:bg-gray-100 transition-all">
+                <i class="fas fa-eye"></i>
+                <span>Preview Live</span>
+            </a>
+            <a href="#export" class="nav-link flex items-center space-x-3 p-4 rounded-2xl hover:bg-gray-100 transition-all">
+                <i class="fas fa-download"></i>
+                <span>Export HTML</span>
+            </a>
+        </div>
+    </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<div class="ml-64 p-8">
+    <!-- HEADER -->
+    <div class="glass rounded-3xl p-8 mb-12 shadow-xl border">
+        <div class="flex justify-between items-center">
+            <div>
+                <h2 class="text-4xl font-black text-gray-800 mb-2">Admin Dashboard</h2>
+                <p class="text-xl text-gray-600">Kelola Landing Page NusaHome - Update real-time</p>
+            </div>
+            <div class="flex space-x-4">
+                <button onclick="saveAll()" class="bg-emerald-500 hover:bg-emerald-600 text-white px-8 py-4 rounded-3xl font-bold text-xl shadow-2xl transition-all">
+                    💾 SIMPAN SEMUA
+                </button>
+                <button onclick="previewLanding()" class="bg-blue-500 hover:bg-blue-600 text-white px-8 py-4 rounded-3xl font-bold text-xl shadow-2xl transition-all">
+                    👁️ PREVIEW
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <section id="dashboard" class="glass rounded-3xl p-12 mb-12 shadow-2xl border">
+        <h3 class="text-3xl font-bold text-gray-800 mb-8">📊 Status Landing Page</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="bg-gradient-to-r from-emerald-400 to-emerald-500 text-white p-8 rounded-3xl text-center shadow-2xl">
+                <i class="fas fa-couch text-5xl mb-4"></i>
+                <div class="text-4xl font-black"><span id="dashProductCount">3</span> Produk</div>
+                <div class="text-xl opacity-90">Siap Jual</div>
+            </div>
+            <div class="bg-gradient-to-r from-blue-400 to-blue-500 text-white p-8 rounded-3xl text-center shadow-2xl">
+                <i class="fab fa-whatsapp text-5xl mb-4"></i>
+                <div class="text-4xl font-black" id="waNumberDisplay">6281xxxxxxx</div>
+                <div class="text-xl opacity-90">WA Aktif</div>
+            </div>
+            <div class="bg-gradient-to-r from-purple-400 to-purple-500 text-white p-8 rounded-3xl text-center shadow-2xl">
+                <i class="fas fa-tags text-5xl mb-4"></i>
+                <div class="text-4xl font-black" id="dashCategoryCount">0</div>
+                <div class="text-xl opacity-90">Kategori</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ADD PRODUCT SECTION -->
+    <section id="addProduct" class="glass rounded-4xl p-12 mb-12 shadow-2xl border">
+        <h3 class="text-4xl font-black text-gray-800 mb-8 text-center">➕ Tambah Produk Baru</h3>
+        <div class="max-w-4xl mx-auto space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-xl font-bold text-gray-800 mb-3">📝 Nama Produk</label>
+                    <input type="text" id="newProductTitle" placeholder="Contoh: Meja Lipat Portable" class="w-full p-5 border-2 border-gray-200 rounded-3xl text-xl font-bold focus:border-emerald-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xl font-bold text-gray-800 mb-3">🏷️ Kategori</label>
+                    <div class="flex space-x-2">
+                        <select id="newProductCategory" class="flex-1 p-5 border-2 border-gray-200 rounded-3xl text-xl font-bold focus:border-emerald-500 focus:outline-none">
+                            <option value="">-- Pilih Kategori --</option>
+                        </select>
+                        <button type="button" onclick="addCategoryPrompt()" class="bg-emerald-500 hover:bg-emerald-600 text-white px-6 rounded-3xl font-bold" title="Tambah Kategori Baru">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xl font-bold text-gray-800 mb-3">💰 Harga</label>
+                    <input type="text" id="newProductPrice" placeholder="Rp 1.500.000" class="w-full p-5 border-2 border-gray-200 rounded-3xl text-xl font-bold focus:border-emerald-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xl font-bold text-gray-800 mb-3">📏 Ukuran (pisahkan dengan •)</label>
+                    <input type="text" id="newProductSizes" placeholder="Small • Medium • Large" class="w-full p-5 border-2 border-gray-200 rounded-3xl text-xl font-bold focus:border-emerald-500 focus:outline-none">
+                </div>
+            </div>
+            <div>
+                <label class="block text-xl font-bold text-gray-800 mb-3">✍️ Deskripsi</label>
+                <textarea id="newProductDesc" rows="3" placeholder="Deskripsi singkat produk untuk pesan WhatsApp..." class="w-full p-5 border-2 border-gray-200 rounded-3xl text-lg focus:border-emerald-500 focus:outline-none"></textarea>
+            </div>
+            <button onclick="addNewProduct()" class="w-full bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white py-6 rounded-3xl text-2xl font-black shadow-2xl transition-all">
+                ➕ TAMBAH PRODUK
+            </button>
+            <p class="text-center text-gray-500 text-sm">Setelah ditambah, gambar utama, varian warna & ukuran bisa diatur di bagian "Kelola Produk".</p>
+        </div>
+    </section>
+
+    <!-- PRODUCTS SECTION -->
+    <section id="products" class="space-y-12">
+        <h3 class="text-4xl font-black text-gray-800 text-center mb-12">🛋️ Kelola Produk</h3>
+        <div id="productList" class="space-y-12"></div>
+    </section>
+
+    <!-- HERO SECTION -->
+    <section id="hero" class="glass rounded-4xl p-12 my-12 shadow-2xl border">
+        <h3 class="text-4xl font-black text-gray-800 mb-12 text-center">🚀 Hero Section</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+            <div>
+                <label class="block text-2xl font-bold mb-6">🎯 Judul Utama</label>
+                <textarea id="heroTitle" rows="3" class="w-full p-6 border-2 border-gray-200 rounded-3xl text-2xl font-black focus:border-emerald-500">Sofa Bed & Kasur Lipat Hemat Ruang</textarea>
+            </div>
+            <div>
+                <label class="block text-2xl font-bold mb-6">💎 Tagline</label>
+                <input type="text" id="heroSubtitle" value="Packing Vakum • Hemat Ongkir 70% • Siap Kirim Hari Ini!" class="w-full p-6 border-2 border-gray-200 rounded-3xl text-xl font-semibold focus:border-emerald-500">
+            </div>
+            <div>
+                <label class="block text-2xl font-bold mb-6">🔥 Diskon Banner</label>
+                <input type="text" id="heroDiscount" value="💥 DISKON 55% HARI INI" class="w-full p-6 border-2 border-gray-200 rounded-3xl text-2xl font-bold focus:border-emerald-500">
+            </div>
+        </div>
+    </section>
+
+    <!-- WHATSAPP -->
+    <section id="whatsapp" class="glass rounded-4xl p-12 mb-12 shadow-2xl border">
+        <h3 class="text-4xl font-black text-gray-800 mb-8 text-center">📱 WhatsApp Settings</h3>
+        <div class="max-w-2xl mx-auto">
+            <div class="space-y-6">
+                <div>
+                    <label class="block text-2xl font-bold mb-4">📲 Nomor WhatsApp</label>
+                    <input type="tel" id="whatsappNumber" value="6281234567890" class="w-full p-6 border-2 border-gray-200 rounded-3xl text-2xl font-bold focus:border-emerald-500 text-center">
+                    <p class="text-sm text-gray-500 mt-2">Format: 62xxxxxxxxxx (tanpa 0)</p>
+                </div>
+                <div>
+                    <label class="block text-2xl font-bold mb-4">💬 Pesan Default</label>
+                    <textarea id="whatsappMessage" rows="6" class="w-full p-6 border-2 border-gray-200 rounded-3xl text-lg focus:border-emerald-500">Halo Admin NusaHome! Saya mau pesan sofa bed. Tolong info stok dan cara order ya! 🔥</textarea>
+                </div>
+                <button onclick="testWhatsApp()" class="w-full bg-green-500 hover:bg-green-600 text-white py-6 rounded-3xl text-2xl font-black shadow-2xl transition-all">
+                    <i class="fab fa-whatsapp mr-4"></i>
+                    TEST WHATSAPP
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- PREVIEW & EXPORT -->
+    <section id="export" class="glass rounded-4xl p-12 shadow-2xl border">
+        <h3 class="text-4xl font-black text-gray-800 mb-12 text-center">💾 Export & Preview</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-12 text-center">
+            <div>
+                <button onclick="previewLanding()" class="bg-blue-500 hover:bg-blue-600 text-white px-12 py-8 rounded-4xl text-2xl font-black shadow-3xl w-full mb-6 transition-all">
+                    👁️ PREVIEW LANDING PAGE
+                </button>
+                <button onclick="downloadHTML()" class="bg-purple-500 hover:bg-purple-600 text-white px-12 py-8 rounded-4xl text-2xl font-black shadow-3xl w-full transition-all">
+                    📥 DOWNLOAD HTML LENGKAP
+                </button>
+            </div>
+            <div class="bg-gradient-to-r from-emerald-400 to-emerald-500 text-white p-12 rounded-4xl shadow-3xl">
+                <i class="fas fa-check-circle text-6xl mb-6 block mx-auto"></i>
+                <h4 class="text-3xl font-black mb-4">Ready to Deploy!</h4>
+                <p class="text-xl opacity-90 mb-6">Netlify / Vercel / GitHub Pages</p>
+                <div class="bg-white/20 p-4 rounded-2xl">
+                    <code class="text-lg font-mono">drag & drop → LIVE!</code>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- PREVIEW MODAL -->
+<div id="previewModal" class="fixed inset-0 bg-black/80 z-[9999] hidden flex items-center justify-center p-8">
+    <div class="max-w-6xl w-full max-h-screen overflow-auto">
+        <iframe id="previewFrame" class="w-full h-[90vh] rounded-3xl shadow-2xl border-8 border-white"></iframe>
+    </div>
+    <button onclick="closePreview()" class="absolute top-8 right-8 bg-red-500 hover:bg-red-600 text-white w-16 h-16 rounded-full text-2xl font-bold shadow-2xl transition-all">×</button>
+</div>
+
+<script>
+const DEFAULT_CATEGORIES = ['Sofa', 'Kasur', 'Meja', 'Kursi', 'Lemari', 'Aksesoris'];
+
+const DEFAULT_CONFIG = {
+    whatsapp: '6281234567890',
+    whatsappMessage: 'Halo Admin NusaHome! Saya mau pesan sofa bed. Tolong info stok dan cara order ya! 🔥',
+    categories: [...DEFAULT_CATEGORIES],
+    products: [
+        {
+            id: 'sofa',
+            category: 'Sofa',
+            badge: 'UTAMA',
+            tagline: 'Produk TERLARIS #1',
+            image: '',
+            price: 'Rp 2.499.000',
+            title: 'Sofa Bed Lipat Multifungsi',
+            sizes: '90cm • 120cm • 150cm',
+            desc: 'Sofa Bed Lipat premium, busa kenyal 5 tahun garansi. Packing vakum hemat ongkir 70%!',
+            colors: [],
+            sizeVariants: []
+        },
+        {
+            id: 'kasur',
+            category: 'Kasur',
+            badge: '',
+            tagline: 'Memory Foam Cooling',
+            image: '',
+            price: 'Rp 1.999.000',
+            title: 'Kasur Springbed Ice Silk Memory Foam',
+            sizes: '90x200 • 160x200 • 180x200',
+            desc: 'Kasur cooling ice silk, anti panas lembab. Garansi busa 10 tahun!',
+            colors: [],
+            sizeVariants: []
+        },
+        {
+            id: 'caterpillar',
+            category: 'Sofa',
+            badge: '',
+            tagline: 'Sofa Santai Premium',
+            image: '',
+            price: 'Rp 899.000',
+            title: 'Sofa Santai Caterpillar',
+            sizes: 'Standar • Large',
+            desc: 'Sofa caterpillar empuk, busa high density. Cocok buat santai keluarga!',
+            colors: [],
+            sizeVariants: []
+        }
+    ],
+    hero: {
+        title: 'Sofa Bed & Kasur Lipat Hemat Ruang',
+        subtitle: 'Packing Vakum • Hemat Ongkir 70% • Siap Kirim Hari Ini!',
+        discount: '💥 DISKON 55% HARI INI'
+    }
+};
+
+let config = loadStoredConfig();
+
+function loadStoredConfig() {
+    const stored = localStorage.getItem('nusahomeConfig');
+    if (!stored) return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+    try {
+        const parsed = JSON.parse(stored);
+        return migrateConfig(parsed);
+    } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+    }
+}
+
+function migrateConfig(cfg) {
+    const out = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+    out.whatsapp = cfg.whatsapp || out.whatsapp;
+    out.whatsappMessage = cfg.whatsappMessage || out.whatsappMessage;
+    out.hero = Object.assign({}, out.hero, cfg.hero || {});
+    out.categories = Array.isArray(cfg.categories) && cfg.categories.length ? cfg.categories : out.categories;
+
+    if (Array.isArray(cfg.products)) {
+        out.products = cfg.products.map(p => normalizeProduct(p));
+    } else if (cfg.products && typeof cfg.products === 'object') {
+        out.products = Object.keys(cfg.products).map(key => {
+            const base = out.products.find(d => d.id === key) || {};
+            return normalizeProduct(Object.assign({}, base, cfg.products[key], { id: key }));
+        });
+    }
+    return out;
+}
+
+function normalizeProduct(p) {
+    return {
+        id: p.id || ('p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7)),
+        category: p.category || '',
+        badge: p.badge || '',
+        tagline: p.tagline || '',
+        image: p.image || '',
+        price: p.price || '',
+        title: p.title || '',
+        sizes: p.sizes || '',
+        desc: p.desc || '',
+        colors: Array.isArray(p.colors) ? p.colors.map(c => ({ name: c.name || '', image: c.image || '' })) : [],
+        sizeVariants: Array.isArray(p.sizeVariants) ? p.sizeVariants.map(s => ({ name: s.name || '', image: s.image || '' })) : []
+    };
+}
+
+function persist() {
+    localStorage.setItem('nusahomeConfig', JSON.stringify(config));
+}
+
+function renderAll() {
+    renderCategoryOptions();
+    renderProducts();
+    document.getElementById('whatsappNumber').value = config.whatsapp;
+    document.getElementById('whatsappMessage').value = config.whatsappMessage;
+    document.getElementById('waNumberDisplay').textContent = config.whatsapp;
+    document.getElementById('heroTitle').value = config.hero.title;
+    document.getElementById('heroSubtitle').value = config.hero.subtitle;
+    document.getElementById('heroDiscount').value = config.hero.discount;
+    document.getElementById('navProductCount').textContent = `Produk (${config.products.length})`;
+    document.getElementById('dashProductCount').textContent = config.products.length;
+    document.getElementById('dashCategoryCount').textContent = config.categories.length;
+}
+
+function renderCategoryOptions() {
+    const select = document.getElementById('newProductCategory');
+    select.innerHTML = '<option value="">-- Pilih Kategori --</option>' +
+        config.categories.map(c => `<option value="${escapeAttr(c)}">${escapeHtml(c)}</option>`).join('');
+}
+
+function renderProducts() {
+    const container = document.getElementById('productList');
+    if (!config.products.length) {
+        container.innerHTML = `<div class="glass rounded-4xl p-12 text-center text-gray-500 text-xl">Belum ada produk. Tambahkan produk baru di atas. ⬆️</div>`;
+        return;
+    }
+    container.innerHTML = config.products.map((p, i) => productCard(p, i)).join('');
+}
+
+function productCard(p, idx) {
+    const badge = p.badge ? `<span class="px-6 py-2 bg-emerald-500 text-white rounded-full font-bold text-lg">${escapeHtml(p.badge)}</span>` : '';
+    const categoryOptions = config.categories.map(c =>
+        `<option value="${escapeAttr(c)}" ${c === p.category ? 'selected' : ''}>${escapeHtml(c)}</option>`
+    ).join('');
+    const mainImg = p.image
+        ? `<img src="${escapeAttr(p.image)}" class="w-full h-64 object-cover rounded-3xl shadow-2xl border-4 border-emerald-200">`
+        : `<i class="fas fa-cloud-upload-alt text-6xl text-gray-400 mb-6 block mx-auto"></i>
+           <div class="text-2xl font-bold text-gray-500 mb-4">Klik upload gambar (JPG/PNG)</div>
+           <div class="text-sm text-gray-400">Max 5MB - Resolusi 800x600 recommended</div>`;
+
+    return `
+    <div class="glass rounded-4xl p-12 shadow-2xl border hover:shadow-3xl transition-all" data-product-idx="${idx}">
+        <div class="flex justify-between items-start mb-8 flex-wrap gap-4">
+            <div>
+                <h4 class="text-3xl font-black text-gray-800 mb-2">${idx + 1}️⃣ ${escapeHtml(p.title || 'Produk Baru')}</h4>
+                <p class="text-xl text-gray-600">${escapeHtml(p.tagline || p.category || '')}</p>
+            </div>
+            <div class="flex items-center gap-3">
+                ${badge}
+                <button onclick="deleteProduct(${idx})" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-2xl font-bold shadow-lg" title="Hapus produk">
+                    <i class="fas fa-trash"></i> Hapus
+                </button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start mb-10">
+            <div>
+                <label class="block text-2xl font-bold text-gray-800 mb-6">🖼️ Gambar Utama</label>
+                <div class="border-4 border-dashed border-gray-300 rounded-4xl p-12 text-center hover:border-emerald-400 transition-all cursor-pointer" onclick="document.getElementById('mainImg_${idx}').click()">
+                    ${mainImg}
+                </div>
+                <input type="file" id="mainImg_${idx}" accept="image/*" class="hidden" onchange="uploadMainImage(${idx}, this)">
+            </div>
+
+            <div class="space-y-6">
+                <div>
+                    <label class="block text-xl font-bold text-gray-800 mb-3">🏷️ Kategori</label>
+                    <select onchange="updateProductField(${idx}, 'category', this.value)" class="w-full p-5 border-2 border-gray-200 rounded-3xl text-xl font-bold focus:border-emerald-500 focus:outline-none">
+                        <option value="">-- Pilih Kategori --</option>
+                        ${categoryOptions}
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xl font-bold text-gray-800 mb-3">💰 Harga</label>
+                    <input type="text" value="${escapeAttr(p.price)}" onchange="updateProductField(${idx}, 'price', this.value)" class="w-full p-6 border-2 border-gray-200 rounded-3xl text-3xl font-black text-gray-800 focus:border-emerald-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xl font-bold text-gray-800 mb-3">📝 Judul Produk</label>
+                    <input type="text" value="${escapeAttr(p.title)}" onchange="updateProductField(${idx}, 'title', this.value)" class="w-full p-6 border-2 border-gray-200 rounded-3xl text-2xl font-bold text-gray-800 focus:border-emerald-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xl font-bold text-gray-800 mb-3">📏 Ringkasan Ukuran</label>
+                    <input type="text" value="${escapeAttr(p.sizes)}" onchange="updateProductField(${idx}, 'sizes', this.value)" class="w-full p-6 border-2 border-gray-200 rounded-3xl text-xl font-semibold text-gray-700 focus:border-emerald-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xl font-bold text-gray-800 mb-3">✍️ Deskripsi WA</label>
+                    <textarea rows="4" onchange="updateProductField(${idx}, 'desc', this.value)" class="w-full p-6 border-2 border-gray-200 rounded-3xl text-lg focus:border-emerald-500 focus:outline-none resize-vertical">${escapeHtml(p.desc)}</textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- COLOR VARIANTS -->
+        <div class="bg-gradient-to-r from-pink-50 to-orange-50 rounded-3xl p-8 mb-8 border-2 border-pink-100">
+            <div class="flex justify-between items-center mb-6 flex-wrap gap-3">
+                <h5 class="text-2xl font-black text-gray-800">🎨 Varian Warna (gambar per warna)</h5>
+                <button onclick="addColorVariant(${idx})" class="bg-pink-500 hover:bg-pink-600 text-white px-6 py-3 rounded-2xl font-bold shadow-lg">
+                    <i class="fas fa-plus mr-2"></i> Tambah Warna
+                </button>
+            </div>
+            <div class="space-y-4">
+                ${p.colors.length === 0
+                    ? `<p class="text-gray-500 italic">Belum ada varian warna. Klik "Tambah Warna" untuk menambahkan.</p>`
+                    : p.colors.map((c, ci) => variantRow(idx, 'colors', ci, c, '🎨', 'Nama warna (mis: Merah, Biru Navy)')).join('')}
+            </div>
+        </div>
+
+        <!-- SIZE VARIANTS -->
+        <div class="bg-gradient-to-r from-blue-50 to-emerald-50 rounded-3xl p-8 border-2 border-blue-100">
+            <div class="flex justify-between items-center mb-6 flex-wrap gap-3">
+                <h5 class="text-2xl font-black text-gray-800">📐 Varian Ukuran (gambar per ukuran)</h5>
+                <button onclick="addSizeVariant(${idx})" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-2xl font-bold shadow-lg">
+                    <i class="fas fa-plus mr-2"></i> Tambah Ukuran
+                </button>
+            </div>
+            <div class="space-y-4">
+                ${p.sizeVariants.length === 0
+                    ? `<p class="text-gray-500 italic">Belum ada varian ukuran. Klik "Tambah Ukuran" untuk menambahkan.</p>`
+                    : p.sizeVariants.map((s, si) => variantRow(idx, 'sizeVariants', si, s, '📐', 'Nama ukuran (mis: 90x200, Large)')).join('')}
+            </div>
+        </div>
+    </div>`;
+}
+
+function variantRow(productIdx, kind, variantIdx, v, icon, placeholder) {
+    const inputId = `var_${kind}_${productIdx}_${variantIdx}`;
+    const preview = v.image
+        ? `<img src="${escapeAttr(v.image)}" class="variant-thumb">`
+        : `<div class="variant-thumb bg-gray-100 flex items-center justify-center text-gray-400"><i class="fas fa-image"></i></div>`;
+    return `
+    <div class="flex flex-col md:flex-row md:items-center gap-3 bg-white rounded-2xl p-4 shadow">
+        ${preview}
+        <input type="text" value="${escapeAttr(v.name)}" placeholder="${placeholder}" onchange="updateVariantName(${productIdx}, '${kind}', ${variantIdx}, this.value)" class="flex-1 p-3 border-2 border-gray-200 rounded-2xl font-bold focus:border-emerald-500 focus:outline-none">
+        <input type="file" id="${inputId}" accept="image/*" class="hidden" onchange="uploadVariantImage(${productIdx}, '${kind}', ${variantIdx}, this)">
+        <button onclick="document.getElementById('${inputId}').click()" class="bg-emerald-500 hover:bg-emerald-600 text-white px-5 py-3 rounded-2xl font-bold shadow">
+            <i class="fas fa-upload mr-2"></i> ${v.image ? 'Ganti' : 'Upload'}
+        </button>
+        <button onclick="removeVariant(${productIdx}, '${kind}', ${variantIdx})" class="bg-red-500 hover:bg-red-600 text-white px-4 py-3 rounded-2xl font-bold shadow" title="Hapus varian">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>`;
+}
+
+function escapeHtml(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+}
+function escapeAttr(s) { return escapeHtml(s); }
+
+function updateProductField(idx, field, value) {
+    config.products[idx][field] = value;
+    persist();
+    renderAll();
+}
+
+function deleteProduct(idx) {
+    Swal.fire({
+        title: 'Hapus produk?',
+        text: `"${config.products[idx].title}" akan dihapus.`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#dc2626',
+        confirmButtonText: 'Hapus',
+        cancelButtonText: 'Batal'
+    }).then(r => {
+        if (r.isConfirmed) {
+            config.products.splice(idx, 1);
+            persist();
+            renderAll();
+            Swal.fire('Terhapus', 'Produk telah dihapus', 'success');
+        }
+    });
+}
+
+function addColorVariant(idx) {
+    config.products[idx].colors.push({ name: '', image: '' });
+    persist();
+    renderAll();
+}
+
+function addSizeVariant(idx) {
+    config.products[idx].sizeVariants.push({ name: '', image: '' });
+    persist();
+    renderAll();
+}
+
+function removeVariant(productIdx, kind, variantIdx) {
+    config.products[productIdx][kind].splice(variantIdx, 1);
+    persist();
+    renderAll();
+}
+
+function updateVariantName(productIdx, kind, variantIdx, value) {
+    config.products[productIdx][kind][variantIdx].name = value;
+    persist();
+}
+
+async function uploadMainImage(productIdx, input) {
+    const url = await uploadToImgur(input);
+    if (!url) return;
+    config.products[productIdx].image = url;
+    persist();
+    renderAll();
+}
+
+async function uploadVariantImage(productIdx, kind, variantIdx, input) {
+    const url = await uploadToImgur(input);
+    if (!url) return;
+    config.products[productIdx][kind][variantIdx].image = url;
+    persist();
+    renderAll();
+}
+
+async function uploadToImgur(input) {
+    const file = input.files[0];
+    if (!file) return null;
+    if (file.size > 5 * 1024 * 1024) {
+        Swal.fire('Terlalu besar', 'Ukuran maksimal 5MB', 'error');
+        return null;
+    }
+    Swal.fire({ title: 'Mengupload...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+    try {
+        const formData = new FormData();
+        formData.append('image', file);
+        const response = await fetch('https://api.imgur.com/3/image', {
+            method: 'POST',
+            headers: { 'Authorization': 'Client-ID 8e8b8e4d5f8b2c1' },
+            body: formData
+        });
+        const data = await response.json();
+        Swal.close();
+        if (!data || !data.data || !data.data.link) {
+            // Fallback: simpan sebagai data URL agar gambar tetap tampil di preview lokal
+            const dataUrl = await readAsDataURL(file);
+            Swal.fire('Disimpan lokal', 'Imgur tidak tersedia, gambar disimpan sebagai data URL.', 'info');
+            return dataUrl;
+        }
+        return data.data.link.replace('http://', 'https://');
+    } catch (e) {
+        Swal.close();
+        const dataUrl = await readAsDataURL(file);
+        Swal.fire('Disimpan lokal', 'Upload gagal, gambar disimpan sebagai data URL.', 'info');
+        return dataUrl;
+    }
+}
+
+function readAsDataURL(file) {
+    return new Promise(resolve => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.readAsDataURL(file);
+    });
+}
+
+function addNewProduct() {
+    const title = document.getElementById('newProductTitle').value.trim();
+    const category = document.getElementById('newProductCategory').value;
+    const price = document.getElementById('newProductPrice').value.trim();
+    const sizes = document.getElementById('newProductSizes').value.trim();
+    const desc = document.getElementById('newProductDesc').value.trim();
+
+    if (!title) { Swal.fire('Oops', 'Nama produk wajib diisi', 'warning'); return; }
+    if (!category) { Swal.fire('Oops', 'Pilih kategori dulu', 'warning'); return; }
+
+    config.products.push(normalizeProduct({
+        id: 'p_' + Date.now(),
+        category, title, price, sizes, desc,
+        tagline: category,
+        colors: [], sizeVariants: []
+    }));
+    persist();
+    renderAll();
+
+    document.getElementById('newProductTitle').value = '';
+    document.getElementById('newProductCategory').value = '';
+    document.getElementById('newProductPrice').value = '';
+    document.getElementById('newProductSizes').value = '';
+    document.getElementById('newProductDesc').value = '';
+
+    Swal.fire('✅', 'Produk ditambahkan! Scroll ke bawah untuk upload gambar & varian.', 'success');
+    setTimeout(() => {
+        document.getElementById('products').scrollIntoView({ behavior: 'smooth' });
+    }, 300);
+}
+
+function addCategoryPrompt() {
+    Swal.fire({
+        title: 'Tambah Kategori Baru',
+        input: 'text',
+        inputLabel: 'Nama kategori',
+        inputPlaceholder: 'Contoh: Rak Buku',
+        showCancelButton: true,
+        confirmButtonText: 'Tambah',
+        cancelButtonText: 'Batal',
+        inputValidator: v => !v && 'Nama kategori tidak boleh kosong'
+    }).then(r => {
+        if (r.isConfirmed) {
+            const name = r.value.trim();
+            if (config.categories.includes(name)) {
+                Swal.fire('Sudah ada', 'Kategori ini sudah terdaftar', 'info');
+                return;
+            }
+            config.categories.push(name);
+            persist();
+            renderAll();
+            document.getElementById('newProductCategory').value = name;
+            Swal.fire('✅', 'Kategori ditambahkan', 'success');
+        }
+    });
+}
+
+function saveAll() {
+    config.whatsapp = document.getElementById('whatsappNumber').value;
+    config.whatsappMessage = document.getElementById('whatsappMessage').value;
+    config.hero.title = document.getElementById('heroTitle').value;
+    config.hero.subtitle = document.getElementById('heroSubtitle').value;
+    config.hero.discount = document.getElementById('heroDiscount').value;
+    persist();
+    renderAll();
+    Swal.fire({
+        title: '✅ SEMUA TERSIMPAN!',
+        text: 'Data disimpan di browser. Siap export!',
+        icon: 'success',
+        confirmButtonColor: '#059669'
+    });
+}
+
+function previewLanding() {
+    document.getElementById('previewFrame').srcdoc = generateLandingHTML();
+    document.getElementById('previewModal').classList.remove('hidden');
+}
+
+function closePreview() {
+    document.getElementById('previewModal').classList.add('hidden');
+}
+
+function testWhatsApp() {
+    const msg = document.getElementById('whatsappMessage').value;
+    window.open(`https://wa.me/${config.whatsapp}?text=${encodeURIComponent(msg)}`, '_blank');
+}
+
+function downloadHTML() {
+    const html = generateLandingHTML();
+    const blob = new Blob([html], { type: 'text/html' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'nusahome-landing-complete.html';
+    a.click();
+    Swal.fire('✅', 'HTML downloaded! Drag ke Netlify', 'success');
+}
+
+function generateLandingHTML() {
+    const productsByCategory = {};
+    config.products.forEach(p => {
+        const k = p.category || 'Lainnya';
+        productsByCategory[k] = productsByCategory[k] || [];
+        productsByCategory[k].push(p);
+    });
+
+    const productSections = Object.keys(productsByCategory).map(cat => `
+      <h3 style="font-size:2rem;font-weight:900;margin:2rem 0 1rem;">${escapeHtml(cat)}</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5rem;">
+        ${productsByCategory[cat].map(p => productCardLanding(p)).join('')}
+      </div>
+    `).join('');
+
+    return `<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><title>NusaHome</title>
+<style>
+body{font-family:Segoe UI,sans-serif;margin:0;background:#f8fafc;color:#1e293b;}
+.hero{background:linear-gradient(135deg,#059669,#10b981);color:#fff;padding:4rem 1rem;text-align:center;}
+.hero h1{font-size:2.5rem;margin:0 0 1rem;}
+.hero p{font-size:1.25rem;margin:0 0 0.5rem;}
+.discount{display:inline-block;background:#fbbf24;color:#1e293b;padding:0.5rem 1.5rem;border-radius:9999px;font-weight:900;margin-top:1rem;}
+.container{max-width:1200px;margin:0 auto;padding:2rem 1rem;}
+.card{background:#fff;border-radius:1.5rem;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.08);}
+.card img{width:100%;height:220px;object-fit:cover;}
+.card .body{padding:1.25rem;}
+.card h4{margin:0 0 0.5rem;font-size:1.25rem;}
+.card .price{font-size:1.5rem;font-weight:900;color:#059669;margin:0.5rem 0;}
+.variants{display:flex;flex-wrap:wrap;gap:0.5rem;margin:0.5rem 0;}
+.variants .v{display:flex;align-items:center;gap:0.35rem;background:#f1f5f9;padding:0.35rem 0.6rem;border-radius:9999px;font-size:0.85rem;}
+.variants .v img{width:24px;height:24px;border-radius:9999px;object-fit:cover;}
+.wa{display:block;text-align:center;background:#25D366;color:#fff;padding:0.75rem;border-radius:9999px;text-decoration:none;font-weight:800;margin-top:1rem;}
+</style></head><body>
+<section class="hero">
+  <h1>${escapeHtml(config.hero.title)}</h1>
+  <p>${escapeHtml(config.hero.subtitle)}</p>
+  <div class="discount">${escapeHtml(config.hero.discount)}</div>
+</section>
+<div class="container">${productSections}</div>
+</body></html>`;
+}
+
+function productCardLanding(p) {
+    const colorChips = p.colors.filter(c => c.name || c.image).map(c =>
+        `<span class="v">${c.image ? `<img src="${escapeAttr(c.image)}">` : ''}${escapeHtml(c.name || 'Warna')}</span>`
+    ).join('');
+    const sizeChips = p.sizeVariants.filter(s => s.name || s.image).map(s =>
+        `<span class="v">${s.image ? `<img src="${escapeAttr(s.image)}">` : ''}${escapeHtml(s.name || 'Ukuran')}</span>`
+    ).join('');
+    const wa = `https://wa.me/${config.whatsapp}?text=${encodeURIComponent('Halo, saya tertarik produk ' + p.title)}`;
+    return `
+    <div class="card">
+      ${p.image ? `<img src="${escapeAttr(p.image)}">` : ''}
+      <div class="body">
+        <h4>${escapeHtml(p.title)}</h4>
+        <div style="color:#64748b;font-size:0.9rem;">${escapeHtml(p.category)}</div>
+        <div class="price">${escapeHtml(p.price)}</div>
+        <div style="font-size:0.95rem;">${escapeHtml(p.sizes)}</div>
+        ${colorChips ? `<div class="variants"><strong>🎨</strong>${colorChips}</div>` : ''}
+        ${sizeChips ? `<div class="variants"><strong>📐</strong>${sizeChips}</div>` : ''}
+        <p>${escapeHtml(p.desc)}</p>
+        <a class="wa" href="${escapeAttr(wa)}" target="_blank">💬 Pesan via WhatsApp</a>
+      </div>
+    </div>`;
+}
+
+document.getElementById('whatsappNumber').addEventListener('blur', e => {
+    config.whatsapp = e.target.value;
+    document.getElementById('waNumberDisplay').textContent = config.whatsapp;
+    persist();
+});
+document.getElementById('whatsappMessage').addEventListener('blur', e => { config.whatsappMessage = e.target.value; persist(); });
+document.getElementById('heroTitle').addEventListener('blur', e => { config.hero.title = e.target.value; persist(); });
+document.getElementById('heroSubtitle').addEventListener('blur', e => { config.hero.subtitle = e.target.value; persist(); });
+document.getElementById('heroDiscount').addEventListener('blur', e => { config.hero.discount = e.target.value; persist(); });
+
+document.querySelectorAll('.nav-link').forEach(link => {
+    link.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = this.getAttribute('href');
+        const el = document.querySelector(target);
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+        document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('bg-emerald-500', 'text-white'));
+        this.classList.add('bg-emerald-500', 'text-white');
+    });
+});
+
+renderAll();
+</script>
+
+</body>
+</html>
